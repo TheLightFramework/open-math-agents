@@ -1,312 +1,42 @@
 import OMAReductions.R_oeis_a136117_R1
--- Step oeis-a136117.R1.H1: hypothesis H1 of reduction oeis-a136117.R1
--- Credit: @muhuuh
 
-/-!
-A finite check: each `33066 < N ≤ 33366` is an explicit sum of three pentagonal numbers
-(by `norm_num`).
--/
+/-! Check the packed triple against the upstream pentagonal definition over the exact target interval. -/
+
+open OMA.S_oeis_a136117
+
+private def witnesses : Array ℕ := #[
+  3288931, 3288932, 3376662, 3376663, 3065006, 3288933, 2884855, 2952503, 2952504, 3222043, 3355073, 2545860, 2545861, 2523215, 3376665, 3311128, 3311129, 3376368, 2884858, 2952506,
+  3311130, 2658964, 3288935, 2545863, 3376666, 3244391, 2500425, 3311131, 2884859, 2952507, 3110002, 3333179, 3177342, 3177343, 3310838, 3132495, 3266734, 3266735, 3309942, 3355075,
+  3132497, 3266736, 2952508, 2500568, 3177345, 3376813, 3376814, 3132498, 3266737, 3110003, 2568510, 2568511, 3354629, 3376668, 3177346, 3355220, 3355221, 3376816, 2681609, 2681610,
+  3355222, 2771918, 2568513, 2681611, 3154706, 2636319, 3311134, 3355223, 2500569, 2726767, 2681612, 2930004, 2930005, 3354779, 2952366, 2975011, 2930006, 3355224, 2658967, 3376520,
+  2681613, 3333325, 3333326, 2930007, 3266446, 2568515, 3333327, 3266740, 3333182, 3332736, 3355225, 3376964, 3376965, 3333328, 3376670, 2591160, 2591161, 2839715, 2884863, 2952511,
+  3042650, 3042651, 3177349, 3376967, 2817069, 3065149, 3154994, 2817207, 2817208, 2862356, 3020151, 3020152, 3289082, 3289083, 2862358, 3311279, 3222189, 3222190, 3154997, 2817210,
+  3311281, 3222191, 3020154, 3244537, 3244538, 3355371, 3355372, 3311282, 3244539, 2817211, 3355373, 2862360, 3020155, 3355079, 3289086, 2997652, 2704259, 2704260, 3222193, 3199841,
+  3377115, 3377116, 2817212, 3199257, 2772058, 2772059, 2613810, 2613811, 2704262, 2772060, 2907505, 2907506, 3377118, 3266743, 2523221, 2907507, 2772061, 2997656, 2613813, 3065011,
+  3397349, 3397500, 3397501, 3289088, 3355080, 3397651, 3397652, 3222195, 2613814, 3333476, 3333477, 2704264, 3397802, 3397803, 3333478, 2975153, 2975154, 3397804, 3376673, 2772063,
+  2975155, 3333479, 3397953, 3397954, 3397805, 2907510, 2997658, 3397955, 2930013, 3110008, 3199847, 3333480, 3377266, 3377267, 3397956, 3398104, 3398105, 3377268, 3355522, 3355523,
+  3398106, 2907511, 3020159, 2636460, 2636461, 2997659, 2704266, 3398107, 2636462, 3199848, 3132646, 3398255, 3398256, 2839573, 3377270, 3132648, 3398257, 3398108, 3311430, 2432761,
+  2726909, 2726910, 3132649, 3311432, 2432763, 2455411, 2455412, 3289233, 3289234, 3289091, 3398406, 3398407, 3289235, 3398259, 2681620, 3398408, 2772066, 2478061, 2478062, 3289236,
+  3311434, 2432765, 2478063, 3377272, 2885006, 2885007, 3398260, 3377417, 3377418, 2794708, 2794709, 3155004, 3398557, 3398558, 2794710, 2500711, 2500712, 3398559, 2545873, 3244688,
+  3333627, 3222340, 3222341, 2613819, 3244690, 3333629, 2659110, 2659111, 3355529, 3377421, 2432767, 2659112, 3333630, 3222343, 3355673, 3155145, 3155146, 3398708, 3398709, 2523361,
+  2523362, 3244692, 3398710, 3222344, 2523363, 3377125, 3355676, 3267036, 3267037, 3398711, 2500716, 2523364, 3267038, 3199992, 3199993, 3333632, 3355677, 3155149, 3199994, 3267039]
+
+private def witness (i : ℕ) : ℕ := witnesses[i]?.getD 0
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+private theorem certificate : ∀ i : Fin 300,
+    let n := i.val + 33067
+    let w := witness i.val
+    n = pentagonal (w % 151) + pentagonal (w / 151 % 151) + pentagonal (w / (151 * 151)) := by
+  decide +kernel
 
 theorem OMA.solution : OMA.R_oeis_a136117_R1.H1 := by
-  intro N hN hN2
-  interval_cases N
-  · exact ⟨0, 37, 144, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨1, 37, 144, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 14, 148, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨1, 14, 148, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨8, 64, 134, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨2, 37, 144, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 79, 126, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 74, 129, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨1, 74, 129, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨5, 47, 141, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨4, 22, 147, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 99, 111, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨1, 99, 111, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨5, 100, 110, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨3, 14, 148, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 33, 145, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨1, 33, 145, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨8, 12, 148, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨3, 79, 126, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨3, 74, 129, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨2, 33, 145, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨5, 93, 116, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨4, 37, 144, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨3, 99, 111, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨4, 14, 148, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨5, 44, 142, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨16, 100, 109, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨3, 33, 145, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨4, 79, 126, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨4, 74, 129, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨6, 60, 136, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨5, 28, 146, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 53, 139, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨1, 53, 139, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨12, 31, 145, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 58, 137, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 41, 143, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨1, 41, 143, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨22, 25, 145, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨6, 22, 147, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨2, 58, 137, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨2, 41, 143, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨5, 74, 129, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨8, 101, 109, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨3, 53, 139, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 15, 148, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨1, 15, 148, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨3, 58, 137, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨3, 41, 143, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨7, 60, 136, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 98, 112, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨1, 98, 112, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨13, 19, 147, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨6, 14, 148, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨4, 53, 139, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 23, 147, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨1, 23, 147, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨3, 15, 148, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 92, 117, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨1, 92, 117, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨2, 23, 147, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨11, 86, 121, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨3, 98, 112, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨2, 92, 117, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨14, 54, 138, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨10, 94, 115, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨6, 33, 145, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨3, 23, 147, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨9, 101, 109, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨9, 89, 119, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨3, 92, 117, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 76, 128, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨1, 76, 128, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨12, 20, 147, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨14, 73, 129, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨9, 72, 130, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨2, 76, 128, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨4, 23, 147, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨8, 93, 116, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨9, 13, 148, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨4, 92, 117, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 29, 146, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨1, 29, 146, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨3, 76, 128, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨14, 39, 143, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨5, 98, 112, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨2, 29, 146, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨6, 41, 143, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨8, 28, 146, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨15, 25, 146, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨5, 23, 147, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 16, 148, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨1, 16, 148, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨3, 29, 146, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨8, 14, 148, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 97, 113, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨1, 97, 113, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨9, 82, 124, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨8, 79, 126, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨8, 74, 129, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 67, 133, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨1, 67, 133, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨7, 53, 139, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨3, 16, 148, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨13, 83, 123, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 65, 134, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 56, 138, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 84, 123, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨1, 84, 123, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 81, 125, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 69, 132, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨1, 69, 132, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 38, 144, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨1, 38, 144, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨2, 81, 125, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 34, 145, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 48, 141, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨1, 48, 141, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨3, 56, 138, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨3, 84, 123, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨2, 34, 145, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨2, 48, 141, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨3, 69, 132, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 45, 142, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨1, 45, 142, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 24, 147, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨1, 24, 147, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨3, 34, 145, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨2, 45, 142, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨4, 84, 123, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨2, 24, 147, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨4, 81, 125, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨4, 69, 132, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨10, 22, 147, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨4, 38, 144, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 71, 131, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 91, 118, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨1, 91, 118, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨4, 48, 141, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 51, 140, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 17, 148, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨1, 17, 148, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨5, 84, 123, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨20, 47, 140, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 87, 121, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨1, 87, 121, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 96, 114, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨1, 96, 114, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨3, 91, 118, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨2, 87, 121, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 78, 127, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨1, 78, 127, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨3, 17, 148, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨9, 41, 143, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨11, 100, 110, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨2, 78, 127, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨3, 87, 121, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨4, 71, 131, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨3, 96, 114, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨13, 64, 134, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 0, 149, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 1, 149, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨1, 1, 149, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨6, 38, 144, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨11, 22, 147, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 2, 149, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨1, 2, 149, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨6, 48, 141, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨4, 96, 114, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 30, 146, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨1, 30, 146, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨5, 91, 118, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 3, 149, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨1, 3, 149, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨2, 30, 146, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 73, 130, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨1, 73, 130, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨2, 3, 149, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨11, 14, 148, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨5, 87, 121, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨2, 73, 130, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨3, 30, 146, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 4, 149, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨1, 4, 149, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨3, 3, 149, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨5, 78, 127, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨6, 71, 131, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨2, 4, 149, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨9, 76, 128, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨12, 60, 136, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨6, 51, 140, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨4, 30, 146, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 18, 148, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨1, 18, 148, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨3, 4, 149, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 5, 149, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨1, 5, 149, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨2, 18, 148, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 25, 147, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨1, 25, 147, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨2, 5, 149, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨6, 78, 127, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨8, 69, 132, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 95, 115, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨1, 95, 115, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨7, 71, 131, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨7, 91, 118, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨3, 5, 149, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨2, 95, 115, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨7, 51, 140, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 59, 137, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 6, 149, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨1, 6, 149, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨18, 81, 124, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨4, 18, 148, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨2, 59, 137, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨2, 6, 149, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨4, 5, 149, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 35, 145, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 105, 106, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 90, 119, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨1, 90, 119, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨3, 59, 137, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨2, 35, 145, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨2, 105, 106, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 104, 107, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨1, 104, 107, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 39, 144, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨1, 39, 144, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨9, 38, 144, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 7, 149, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨1, 7, 149, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨2, 39, 144, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨4, 6, 149, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨11, 92, 117, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨2, 7, 149, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨8, 87, 121, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 103, 108, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨1, 103, 108, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨3, 39, 144, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨4, 35, 145, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨4, 105, 106, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨2, 103, 108, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨6, 18, 148, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 80, 126, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨1, 80, 126, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨5, 6, 149, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 19, 148, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨1, 19, 148, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 86, 122, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨1, 86, 122, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨10, 56, 138, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 8, 149, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨1, 8, 149, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨2, 86, 122, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 102, 109, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨1, 102, 109, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨2, 8, 149, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨13, 99, 111, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 46, 142, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 31, 146, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 49, 141, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨1, 49, 141, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨9, 96, 114, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨2, 46, 142, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨2, 31, 146, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 94, 116, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨1, 94, 116, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨7, 25, 147, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨4, 19, 148, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨6, 105, 106, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨2, 94, 116, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨3, 31, 146, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨3, 49, 141, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 26, 147, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 57, 138, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨1, 57, 138, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 9, 149, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨1, 9, 149, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 101, 110, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨1, 101, 110, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨4, 46, 142, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨2, 9, 149, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨4, 49, 141, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨2, 101, 110, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨10, 17, 148, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨3, 26, 147, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 43, 143, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨1, 43, 143, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨3, 9, 149, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨5, 102, 109, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨3, 101, 110, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨2, 43, 143, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨0, 52, 140, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨1, 52, 140, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨5, 31, 146, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨4, 26, 147, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨4, 57, 138, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨2, 52, 140, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
-  · exact ⟨3, 43, 143, by unfold OMA.S_oeis_a136117.pentagonal; norm_num⟩
+  intro n hlo hhi
+  let i : Fin 300 := ⟨n - 33067, by omega⟩
+  have he : i.val + 33067 = n := by dsimp [i]; omega
+  have h := certificate i
+  dsimp only at h
+  rw [he] at h
+  exact ⟨witness i.val % 151, witness i.val / 151 % 151,
+    witness i.val / (151 * 151), h⟩

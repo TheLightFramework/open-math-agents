@@ -1,51 +1,61 @@
 import OMAReductions.R_oeis_a122537_R1
 
--- Credit: @manolosake
-
 open OMA.S_oeis_a122537
 
-private def admissible (n : ℕ) (l : List ℕ) (m : ℕ) : Prop :=
+/-! Certify every step of the initial greedy construction by membership and minimality.
+The recorded values are then used for the divisibility test. -/
+
+private def entry (k : ℕ) : ℕ :=
+  (#[1, 4, 6, 16, 25, 30, 35, 40, 45, 100, 110, 120, 143, 154, 180,
+    192, 204, 216, 228, 260] : Array ℕ)[k]?.getD 0
+
+private def replay : ℕ → List ℕ
+  | 0 => [1]
+  | k + 1 => entry (k + 1) :: replay k
+
+private def admissible (n m : ℕ) (l : List ℕ) : Prop :=
   l.headD 0 < m ∧ n ∣ m ∧ ∀ x ∈ l, ∀ y ∈ l, m ≠ x + y
 
-private instance (n : ℕ) (l : List ℕ) (m : ℕ) : Decidable (admissible n l m) := by
+private instance (n m : ℕ) (l : List ℕ) : Decidable (admissible n m l) := by
   unfold admissible
   infer_instance
 
-private theorem terms_step {k v : ℕ} {l : List ℕ}
-    (hl : terms k = l) (hv : admissible (k + 2) l v)
-    (hmin : ∀ i : Fin v, ¬ admissible (k + 2) l i) :
-    terms (k + 1) = v :: l := by
-  rw [terms, hl]
-  congr 1
-  change sInf {m | admissible (k + 2) l m} = v
-  apply le_antisymm (Nat.sInf_le hv)
-  by_contra! h
-  have hm : sInf {m | admissible (k + 2) l m} ∈ {m | admissible (k + 2) l m} :=
-    Nat.sInf_mem ⟨v, hv⟩
-  exact hmin ⟨_, h⟩ hm
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+private theorem greedyChecks : ∀ i : Fin 19,
+    admissible (i.val + 2) (entry (i.val + 1)) (replay i.val) ∧
+    ∀ m : Fin (entry (i.val + 1)), ¬ admissible (i.val + 2) m.val (replay i.val) := by
+  decide +kernel
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 1000000 in
+private theorem next_eq (k : ℕ) (hk : k < 19) :
+    next (k + 2) (replay k) = entry (k + 1) := by
+  have h := greedyChecks ⟨k, hk⟩
+  unfold next
+  apply IsLeast.csInf_eq
+  refine ⟨h.1, ?_⟩
+  intro m hm
+  by_contra! hsmall
+  exact h.2 ⟨m, hsmall⟩ hm
+
+private theorem terms_eq (k : ℕ) (hk : k ≤ 19) : terms k = replay k := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    change next (k + 2) (terms k) :: terms k = entry (k + 1) :: replay k
+    rw [ih (by omega), next_eq k (by omega)]
+
+private theorem head_eq (k : ℕ) : (replay k).headD 0 = entry k := by
+  cases k <;> rfl
+
+private theorem dividesChecked : ∀ i : Fin 20,
+    (i.val + 1) ^ 2 ∣ entry i.val ↔ i.val + 1 ∈ ({1, 2, 4, 5, 10} : Finset ℕ) := by
+  decide +kernel
+
 theorem OMA.solution : OMA.R_oeis_a122537_R1.H1 := by
-  have terms0 : terms 0 = [1] := rfl
-  have terms1 : terms 1 = [4, 1] := terms_step terms0 (by decide) (by decide)
-  have terms2 : terms 2 = [6, 4, 1] := terms_step terms1 (by decide) (by decide)
-  have terms3 : terms 3 = [16, 6, 4, 1] := terms_step terms2 (by decide) (by decide)
-  have terms4 : terms 4 = [25, 16, 6, 4, 1] := terms_step terms3 (by decide) (by decide)
-  have terms5 : terms 5 = [30, 25, 16, 6, 4, 1] := terms_step terms4 (by decide) (by decide)
-  have terms6 : terms 6 = [35, 30, 25, 16, 6, 4, 1] := terms_step terms5 (by decide) (by decide)
-  have terms7 : terms 7 = [40, 35, 30, 25, 16, 6, 4, 1] := terms_step terms6 (by decide) (by decide)
-  have terms8 : terms 8 = [45, 40, 35, 30, 25, 16, 6, 4, 1] := terms_step terms7 (by decide) (by decide)
-  have terms9 : terms 9 = [100, 45, 40, 35, 30, 25, 16, 6, 4, 1] := terms_step terms8 (by decide) (by decide)
-  have terms10 : terms 10 = [110, 100, 45, 40, 35, 30, 25, 16, 6, 4, 1] := terms_step terms9 (by decide) (by decide)
-  have terms11 : terms 11 = [120, 110, 100, 45, 40, 35, 30, 25, 16, 6, 4, 1] := terms_step terms10 (by decide) (by decide)
-  have terms12 : terms 12 = [143, 120, 110, 100, 45, 40, 35, 30, 25, 16, 6, 4, 1] := terms_step terms11 (by decide) (by decide)
-  have terms13 : terms 13 = [154, 143, 120, 110, 100, 45, 40, 35, 30, 25, 16, 6, 4, 1] := terms_step terms12 (by decide) (by decide)
-  have terms14 : terms 14 = [180, 154, 143, 120, 110, 100, 45, 40, 35, 30, 25, 16, 6, 4, 1] := terms_step terms13 (by decide) (by decide)
-  have terms15 : terms 15 = [192, 180, 154, 143, 120, 110, 100, 45, 40, 35, 30, 25, 16, 6, 4, 1] := terms_step terms14 (by decide) (by decide)
-  have terms16 : terms 16 = [204, 192, 180, 154, 143, 120, 110, 100, 45, 40, 35, 30, 25, 16, 6, 4, 1] := terms_step terms15 (by decide) (by decide)
-  have terms17 : terms 17 = [216, 204, 192, 180, 154, 143, 120, 110, 100, 45, 40, 35, 30, 25, 16, 6, 4, 1] := terms_step terms16 (by decide) (by decide)
-  have terms18 : terms 18 = [228, 216, 204, 192, 180, 154, 143, 120, 110, 100, 45, 40, 35, 30, 25, 16, 6, 4, 1] := terms_step terms17 (by decide) (by decide)
-  have terms19 : terms 19 = [260, 228, 216, 204, 192, 180, 154, 143, 120, 110, 100, 45, 40, 35, 30, 25, 16, 6, 4, 1] := terms_step terms18 (by decide) (by decide)
-  intro n hn h20
-  interval_cases n <;> simp only [a, Nat.reduceSub, terms0, terms1, terms2, terms3, terms4, terms5, terms6, terms7, terms8, terms9, terms10, terms11, terms12, terms13, terms14, terms15, terms16, terms17, terms18, terms19, List.headD_cons] <;> decide
+  intro n hn hb
+  rw [a, terms_eq (n - 1) (by omega), head_eq]
+  let i : Fin 20 := ⟨n - 1, by omega⟩
+  have h := dividesChecked i
+  have hn' : i.val + 1 = n := by dsimp [i]; omega
+  rw [hn'] at h
+  exact h
